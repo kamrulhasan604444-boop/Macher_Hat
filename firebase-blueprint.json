@@ -1,0 +1,161 @@
+{
+  "entities": {
+    "Category": {
+      "title": "Category",
+      "description": "A fish category displayed on the customer home screen and admin manager.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "bgColor": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$", "maxLength": 7 },
+        "fishColor": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$", "maxLength": 7 },
+        "logoUrl": { "type": "string", "maxLength": 180000 },
+        "showOnHome": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "bgColor", "fishColor", "createdAt"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "A fish product available for purchase in Macher Haat.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 600 },
+        "categoryId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "price": { "type": "number" },
+        "originalPrice": { "type": "number" },
+        "unit": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "sizeVariants": { "type": "array", "maxItems": 10 },
+        "discountPercent": { "type": "number" },
+        "bgColor": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$", "maxLength": 7 },
+        "fishColor": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$", "maxLength": 7 },
+        "imageUrl": { "type": "string", "maxLength": 180000 },
+        "imageUrls": { "type": "array", "maxItems": 4 },
+        "stock": { "type": "number" },
+        "isFeaturedOffer": { "type": "boolean" },
+        "isBanner": { "type": "boolean" },
+        "useLatinPrice": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "name",
+        "categoryId",
+        "price",
+        "originalPrice",
+        "unit",
+        "bgColor",
+        "fishColor",
+        "stock",
+        "createdAt"
+      ]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "A customer order containing delivery PII restricted to owner and admin.",
+      "type": "object",
+      "properties": {
+        "orderNumber": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "summary": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "customerName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "phone": { "type": "string", "minLength": 6, "maxLength": 25 },
+        "address": { "type": "string", "minLength": 3, "maxLength": 240 },
+        "total": { "type": "number" },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "preparing", "on_the_way", "delivered", "cancelled"]
+        },
+        "paymentMethod": { "type": "string", "enum": ["cod", "bkash", "nagad"] },
+        "paymentTrxId": { "type": "string", "maxLength": 40 },
+        "deliverySlot": { "type": "string", "maxLength": 40 },
+        "deliveryArea": { "type": "string", "maxLength": 60 },
+        "deliveryFee": { "type": "number" },
+        "userId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "orderNumber",
+        "summary",
+        "customerName",
+        "phone",
+        "address",
+        "total",
+        "status",
+        "userId",
+        "createdAt"
+      ]
+    },
+    "ShopSettings": {
+      "title": "ShopSettings",
+      "description": "Storefront branding, contact numbers, and payment numbers.",
+      "type": "object",
+      "properties": {
+        "shopName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "logoText": { "type": "string", "minLength": 1, "maxLength": 20 },
+        "logoUrl": { "type": "string", "maxLength": 180000 },
+        "deliveryLocation": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "primaryColor": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$", "maxLength": 7 },
+        "showColorRibbon": { "type": "boolean" },
+        "cutOptions": { "type": "array", "maxItems": 10 },
+        "deliveryAreas": { "type": "array", "maxItems": 20 },
+        "bannerTitleLine1": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "bannerTitleLine2": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "bannerSubtitle": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "deliveryNote": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "shopPhone": { "type": "string", "maxLength": 25 },
+        "whatsappNumber": { "type": "string", "maxLength": 25 },
+        "bkashNumber": { "type": "string", "maxLength": 25 },
+        "nagadNumber": { "type": "string", "maxLength": 25 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "shopName",
+        "logoText",
+        "deliveryLocation",
+        "primaryColor",
+        "bannerTitleLine1",
+        "bannerTitleLine2",
+        "bannerSubtitle",
+        "deliveryNote"
+      ]
+    },
+    "UserPreference": {
+      "title": "UserPreference",
+      "description": "Private user wishlist references bounded to 50 items.",
+      "type": "object",
+      "properties": {
+        "wishlistIds": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["wishlistIds"]
+    }
+  },
+  "firestore": {
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/Category" },
+      "description": "Publicly readable fish categories; admin-only writes."
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Publicly readable fish catalog; admin-only writes."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Customer orders containing delivery PII; owner can create, read own, and cancel pending/preparing orders; admin can read and update status."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/ShopSettings" },
+      "description": "Public storefront branding settings; admin-only writes."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserPreference" },
+      "description": "Private user wishlist preferences; owner-only access."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/UserPreference" },
+      "description": "Admin role registry; non-client-writable."
+    }
+  }
+}

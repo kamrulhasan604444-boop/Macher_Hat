@@ -1,0 +1,6 @@
+{
+  "name": "মাছের হাট (Macher Haat)",
+  "description": "তাজা মাছের অনলাইন বাজার ও ডার্ক অ্যাডমিন প্যানেল — হোম, প্রোডাক্ট ডিটেইল, কার্ট, অর্ডার ও লাইভ ম্যানেজমেন্টসহ।",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

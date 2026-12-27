@@ -1,0 +1,249 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core helper primitives
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        request.auth.token.email == 'kamrulhasan604444@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isHexColor(val) {
+      return val is string && val.size() == 7 && val.matches('^#[0-9A-Fa-f]{6}$');
+    }
+
+    function isValidImageUrl(val) {
+      return val is string && val.size() <= 400 && (
+        val.matches('^/src/assets/images/.*$') ||
+        val.matches('^https://.*$')
+      );
+    }
+
+    function isValidUploadedImageUrl(val) {
+      return val is string && (
+        isValidImageUrl(val) ||
+        (val.size() <= 180000 && val.matches('^data:image/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$'))
+      );
+    }
+
+    function isValidCategory(data) {
+      return data.keys().hasAll(['name', 'bgColor', 'fishColor', 'createdAt']) &&
+        data.keys().hasOnly(['name', 'bgColor', 'fishColor', 'logoUrl', 'showOnHome', 'createdAt', 'updatedAt']) &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 60 &&
+        isHexColor(data.bgColor) &&
+        isHexColor(data.fishColor) &&
+        (!('logoUrl' in data) || isValidUploadedImageUrl(data.logoUrl)) &&
+        (!('showOnHome' in data) || data.showOnHome is bool) &&
+        data.createdAt is timestamp &&
+        (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    function isValidProduct(data) {
+      return data.keys().hasAll(['name', 'categoryId', 'price', 'originalPrice', 'unit', 'bgColor', 'fishColor', 'stock', 'createdAt']) &&
+        data.keys().hasOnly([
+          'name', 'description', 'categoryId', 'price', 'originalPrice', 'unit',
+          'sizeVariants', 'discountPercent', 'bgColor', 'fishColor', 'imageUrl',
+          'imageUrls', 'stock', 'isFeaturedOffer', 'isBanner', 'useLatinPrice',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+        (!('description' in data) || (data.description is string && data.description.size() <= 600)) &&
+        isValidId(data.categoryId) &&
+        data.price is number && data.price > 0 && data.price <= 1000000 &&
+        data.originalPrice is number && data.originalPrice > 0 && data.originalPrice <= 1000000 &&
+        data.unit is string && data.unit.size() >= 1 && data.unit.size() <= 40 &&
+        (!('sizeVariants' in data) || (data.sizeVariants is list && data.sizeVariants.size() <= 10 && (data.sizeVariants.size() == 0 || data.sizeVariants[0] is map))) &&
+        (!('discountPercent' in data) || (data.discountPercent is number && data.discountPercent >= 0 && data.discountPercent <= 95)) &&
+        isHexColor(data.bgColor) &&
+        isHexColor(data.fishColor) &&
+        (!('imageUrl' in data) || isValidUploadedImageUrl(data.imageUrl)) &&
+        (!('imageUrls' in data) || (data.imageUrls is list && data.imageUrls.size() <= 4 && (data.imageUrls.size() == 0 || isValidUploadedImageUrl(data.imageUrls[0])))) &&
+        data.stock is number && data.stock >= 0 && data.stock <= 100000 &&
+        (!('isFeaturedOffer' in data) || data.isFeaturedOffer is bool) &&
+        (!('isBanner' in data) || data.isBanner is bool) &&
+        (!('useLatinPrice' in data) || data.useLatinPrice is bool) &&
+        data.createdAt is timestamp &&
+        (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    function isValidOrder(data) {
+      return data.keys().hasAll(['orderNumber', 'summary', 'customerName', 'phone', 'address', 'total', 'status', 'userId', 'createdAt']) &&
+        data.keys().hasOnly([
+          'orderNumber', 'summary', 'customerName', 'phone', 'address',
+          'total', 'status', 'paymentMethod', 'paymentTrxId', 'deliverySlot',
+          'deliveryArea', 'deliveryFee', 'userId', 'createdAt', 'updatedAt'
+        ]) &&
+        data.orderNumber is string && data.orderNumber.size() >= 1 && data.orderNumber.size() <= 40 &&
+        data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 240 &&
+        data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 80 &&
+        data.phone is string && data.phone.size() >= 6 && data.phone.size() <= 25 &&
+        data.address is string && data.address.size() >= 3 && data.address.size() <= 240 &&
+        data.total is number && data.total > 0 && data.total <= 10000000 &&
+        data.status in ['pending', 'preparing', 'on_the_way', 'delivered', 'cancelled'] &&
+        (!('paymentMethod' in data) || data.paymentMethod in ['cod', 'bkash', 'nagad']) &&
+        (!('paymentTrxId' in data) || (data.paymentTrxId is string && data.paymentTrxId.size() <= 40)) &&
+        (!('deliverySlot' in data) || (data.deliverySlot is string && data.deliverySlot.size() <= 40)) &&
+        (!('deliveryArea' in data) || (data.deliveryArea is string && data.deliveryArea.size() <= 60)) &&
+        (!('deliveryFee' in data) || (data.deliveryFee is number && data.deliveryFee >= 0 && data.deliveryFee <= 10000)) &&
+        isValidId(data.userId) &&
+        data.createdAt is timestamp &&
+        (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    function isValidShopSettings(data) {
+      return data.keys().hasAll(['shopName', 'logoText', 'deliveryLocation', 'primaryColor', 'bannerTitleLine1', 'bannerTitleLine2', 'bannerSubtitle', 'deliveryNote']) &&
+        data.keys().hasOnly([
+          'shopName', 'logoText', 'logoUrl', 'deliveryLocation', 'primaryColor',
+          'showColorRibbon', 'cutOptions', 'deliveryAreas',
+          'bannerTitleLine1', 'bannerTitleLine2', 'bannerSubtitle', 'deliveryNote',
+          'shopPhone', 'whatsappNumber', 'bkashNumber', 'nagadNumber', 'updatedAt'
+        ]) &&
+        data.shopName is string && data.shopName.size() >= 1 && data.shopName.size() <= 60 &&
+        data.logoText is string && data.logoText.size() >= 1 && data.logoText.size() <= 20 &&
+        (!('logoUrl' in data) || isValidUploadedImageUrl(data.logoUrl)) &&
+        data.deliveryLocation is string && data.deliveryLocation.size() >= 1 && data.deliveryLocation.size() <= 60 &&
+        isHexColor(data.primaryColor) &&
+        (!('showColorRibbon' in data) || data.showColorRibbon is bool) &&
+        (!('cutOptions' in data) || (data.cutOptions is list && data.cutOptions.size() <= 10 && (data.cutOptions.size() == 0 || data.cutOptions[0] is map))) &&
+        (!('deliveryAreas' in data) || (data.deliveryAreas is list && data.deliveryAreas.size() <= 20 && (data.deliveryAreas.size() == 0 || data.deliveryAreas[0] is map))) &&
+        data.bannerTitleLine1 is string && data.bannerTitleLine1.size() >= 1 && data.bannerTitleLine1.size() <= 40 &&
+        data.bannerTitleLine2 is string && data.bannerTitleLine2.size() >= 1 && data.bannerTitleLine2.size() <= 40 &&
+        data.bannerSubtitle is string && data.bannerSubtitle.size() >= 1 && data.bannerSubtitle.size() <= 60 &&
+        data.deliveryNote is string && data.deliveryNote.size() >= 1 && data.deliveryNote.size() <= 120 &&
+        (!('shopPhone' in data) || (data.shopPhone is string && data.shopPhone.size() <= 25)) &&
+        (!('whatsappNumber' in data) || (data.whatsappNumber is string && data.whatsappNumber.size() <= 25)) &&
+        (!('bkashNumber' in data) || (data.bkashNumber is string && data.bkashNumber.size() <= 25)) &&
+        (!('nagadNumber' in data) || (data.nagadNumber is string && data.nagadNumber.size() <= 25)) &&
+        (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    function isValidUserPreference(data) {
+      return data.keys().hasAll(['wishlistIds']) &&
+        data.keys().hasOnly(['wishlistIds', 'updatedAt']) &&
+        data.wishlistIds is list && data.wishlistIds.size() <= 50 &&
+        (data.wishlistIds.size() == 0 || data.wishlistIds[0] is string) &&
+        (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    // Categories: public catalog read, admin-only write
+    match /categories/{categoryId} {
+      allow get: if isValidId(categoryId);
+      allow list: if true;
+      allow create: if isVerified() && isValidId(categoryId) && isValidCategory(incoming()) && incoming().createdAt == request.time && isAdmin();
+      allow update: if isVerified() && isValidId(categoryId) && isValidCategory(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['name', 'bgColor', 'fishColor', 'logoUrl', 'showOnHome', 'updatedAt']) &&
+        isAdmin();
+      allow delete: if isVerified() && isValidId(categoryId) && isAdmin();
+    }
+
+    // Products: public catalog read, admin-only write
+    match /products/{productId} {
+      allow get: if isValidId(productId);
+      allow list: if true;
+      allow create: if isVerified() && isValidId(productId) && isValidProduct(incoming()) && incoming().createdAt == request.time && isAdmin();
+      allow update: if isVerified() && isValidId(productId) && isValidProduct(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'description', 'categoryId', 'price', 'originalPrice', 'unit',
+          'sizeVariants', 'discountPercent', 'bgColor', 'fishColor', 'imageUrl',
+          'imageUrls', 'stock', 'isFeaturedOffer', 'isBanner', 'useLatinPrice',
+          'updatedAt'
+        ]) &&
+        isAdmin();
+      allow delete: if isVerified() && isValidId(productId) && isAdmin();
+    }
+
+    // Orders: PII protected; owner creates/reads own and can cancel pending/preparing, admin reads/updates status
+    match /orders/{orderId} {
+      allow get: if isValidId(orderId) && isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow create: if isVerified() && isValidId(orderId) && isValidOrder(incoming()) &&
+        incoming().userId == request.auth.uid &&
+        incoming().status == 'pending' &&
+        incoming().createdAt == request.time;
+      allow update: if isVerified() && isValidId(orderId) && isValidOrder(incoming()) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']) &&
+        (
+          isAdmin() ||
+          (
+            existing().userId == request.auth.uid &&
+            existing().status in ['pending', 'preparing'] &&
+            incoming().status == 'cancelled'
+          )
+        );
+      allow delete: if isVerified() && isValidId(orderId) && isAdmin();
+    }
+
+    // Shop Settings: public read, admin-only write
+    match /settings/{settingId} {
+      allow get: if isValidId(settingId) && settingId == 'shop';
+      allow create: if isVerified() && isValidId(settingId) && settingId == 'shop' &&
+        isValidShopSettings(incoming()) &&
+        (!('updatedAt' in incoming()) || incoming().updatedAt == request.time) &&
+        isAdmin();
+      allow update: if isVerified() && isValidId(settingId) && settingId == 'shop' &&
+        isValidShopSettings(incoming()) &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'shopName', 'logoText', 'logoUrl', 'deliveryLocation', 'primaryColor',
+          'showColorRibbon', 'cutOptions', 'deliveryAreas',
+          'bannerTitleLine1', 'bannerTitleLine2', 'bannerSubtitle', 'deliveryNote',
+          'shopPhone', 'whatsappNumber', 'bkashNumber', 'nagadNumber', 'updatedAt'
+        ]) &&
+        isAdmin();
+      allow delete: if false;
+    }
+
+    // Private User Wishlist
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isSignedIn() && request.auth.uid == userId;
+      allow create: if isVerified() && isValidId(userId) && request.auth.uid == userId &&
+        isValidUserPreference(incoming()) &&
+        (!('updatedAt' in incoming()) || incoming().updatedAt == request.time);
+      allow update: if isVerified() && isValidId(userId) && request.auth.uid == userId &&
+        isValidUserPreference(incoming()) &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['wishlistIds', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    // Admin registry (non-client-writable)
+    match /admins/{adminUid} {
+      allow get: if isValidId(adminUid) && isSignedIn() && request.auth.uid == adminUid;
+      allow list, create, update, delete: if false;
+    }
+  }
+}

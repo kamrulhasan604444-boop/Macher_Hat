@@ -1,0 +1,162 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Hind Siliguri", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --color-brand-teal: #007664;
+  --color-brand-teal-dark: #006052;
+  --color-brand-yellow: #ffd447;
+  --color-admin-bg: #18142c;
+  --color-admin-card: #26213f;
+  --color-admin-card-hover: #312b4f;
+  --color-admin-blue: #bdd4ff;
+  --color-admin-mint: #a9e5b3;
+}
+
+@layer base {
+  html,
+  body {
+    font-family: "Hind Siliguri", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes sheetSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-sheet-up {
+  animation: sheetSlideUp 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes fadeInFast {
+  from {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-fade-fast {
+  animation: fadeInFast 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.product-reveal {
+  opacity: 0;
+  transform: translateY(20px) scale(0.96);
+  transition:
+    opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.product-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-sheet-up,
+  .animate-fade-fast {
+    animation: none;
+  }
+  .product-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* Scoped Customer App Dark Mode */
+.customer-dark {
+  background-color: #0f141c !important;
+  color: #f1f5f9 !important;
+}
+
+.customer-dark .bg-\[\#F5F7F9\] {
+  background-color: #0f141c !important;
+}
+
+.customer-dark .bg-white,
+.customer-dark .bg-white\/95 {
+  background-color: #18202c !important;
+}
+
+.customer-dark .bg-\[\#F1F3F6\],
+.customer-dark .bg-\[\#F1F4F8\],
+.customer-dark .bg-\[\#F1F5F9\] {
+  background-color: #222c3c !important;
+}
+
+.customer-dark .bg-\[\#EBF5EC\] {
+  background-color: #152b22 !important;
+}
+
+.customer-dark .bg-\[\#E8F8EE\] {
+  background-color: #143025 !important;
+}
+
+.customer-dark .bg-\[\#FFF5F7\] {
+  background-color: #2b1822 !important;
+}
+
+.customer-dark .text-\[\#181B24\],
+.customer-dark .text-\[\#1E2430\],
+.customer-dark .text-\[\#1F2937\] {
+  color: #f1f5f9 !important;
+}
+
+.customer-dark .text-\[\#334155\],
+.customer-dark .text-\[\#475569\] {
+  color: #cbd5e1 !important;
+}
+
+.customer-dark .text-\[\#64748B\],
+.customer-dark .text-\[\#7A8292\],
+.customer-dark .text-\[\#8C93A0\] {
+  color: #94a3b8 !important;
+}
+
+.customer-dark .border-slate-100,
+.customer-dark .border-slate-200,
+.customer-dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
+  border-color: #2a3444 !important;
+}
+
+.customer-dark input,
+.customer-dark textarea,
+.customer-dark select {
+  background-color: #101722 !important;
+  color: #f8fafc !important;
+  border-color: #334155 !important;
+}
+
+.customer-dark header input {
+  background-color: #18202c !important;
+  color: #f8fafc !important;
+}
+
+.customer-dark nav[aria-label="প্রধান নেভিগেশন"],
+.customer-dark nav[aria-label="Main Navigation"] {
+  background-color: #161e29 !important;
+  border-top-color: #263142 !important;
+}
+
